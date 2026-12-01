@@ -22,6 +22,10 @@ services:
       dockerfile: docker/Dockerfile.cpu
     command: ["python", "-m", "apps.openai_speech"]
     restart: unless-stopped
+    # Named volume hf_cache do Docker tạo thuộc root, còn image mặc định chạy user `app`
+    # → PermissionError khi tải model về /home/app/.cache/huggingface. Chạy root cho gọn
+    # (container chỉ nghe trong mạng nội bộ, sau Traefik + Bearer key).
+    user: "0:0"
 
     environment:
       HF_HOME: /home/app/.cache/huggingface
